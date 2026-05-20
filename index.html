@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Amor ❤️</title>
+    <style>
+        /* --- ESTILOS GENERALES Y FONDO CELESTE --- */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center; /* Centrado horizontal total */
+            align-items: center;    /* Centrado vertical total */
+            background: linear-gradient(135deg, #b3e5fc, #e1f5fe); /* Celeste pastel */
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL QUE MANTIENE EL CENTRO --- */
+        .scene-container {
+            position: relative;
+            width: 300px; /* Ancho del sobre base */
+            height: 200px; /* Alto del sobre base */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- LLUVIA DE CORAZONES (GRANDES) --- */
+        .heart {
+            position: absolute;
+            color: rgba(255, 71, 87, 0.85);
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 1; /* Al fondo */
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- CONTENEDOR DEL SOBRE (FIJO EN EL CENTRO) --- */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            width: 300px;
+            height: 200px;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #f9f9f9;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-radius: 0 0 5px 5px;
+        }
+
+        /* Solapa */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #e0e0e0;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 3;
+        }
+
+        /* Bolsillo */
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-left: 150px solid #eceff1;
+            border-right: 150px solid #eceff1;
+            border-bottom: 100px solid #fff;
+            border-top: 100px solid transparent;
+            border-radius: 0 0 5px 5px;
+            z-index: 4; /* Frente */
+        }
+
+        /* --- LA CARTA (Pop-out del sobre) --- */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.8s ease, z-index 0s 0.3s;
+            z-index: 2; /* Detrás del bolsillo */
+            overflow-y: auto;
+        }
+
+        .letter h2 {
+            font-size: 18px;
+            color: #ff4757;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .letter p {
+            font-size: 14px;
+            color: #2f3542;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* --- LA FOTO FLOTANTE VERTICAL (SEPARADA Y FIJA) --- */
+        .photo-floating-wrapper {
+            position: absolute; /* Posicionamiento absoluto relativo a .scene-container */
+            /* Ponemos la foto a la derecha del sobre (300px ancho sobre + espacio) */
+            left: 330px; 
+            top: -130px; /* Alineada con la carta abierta */
+            width: 180px; /* Tamaño de la foto */
+            height: auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            
+            /* INICIALMENTE OCULTA Y VERTICAL */
+            opacity: 0;
+            visibility: hidden;
+            /* Viene suavemente desde la derecha y escala, PERO SIN ROTACIÓN */
+            transform: translateX(30px) scale(0.9); 
+            transition: all 0.8s ease; 
+            z-index: 15; /* Siempre por encima */
+        }
+
+        .photo-floating-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* --- ANIMACIONES AL ABRIR EL SOBRE --- */
+        /* 1. Solapa */
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1; /* Pasa detrás */
+        }
+
+        /* 2. Carta de Texto (Sube) */
+        .envelope-wrapper.open .letter {
+            transform: translateY(-130px) scale(1.05);
+            z-index: 15; /* Frente de todo */
+            height: 260px; 
+        }
+
+        /* 3. FOTO FLOTANTE VERTICAL (Aparece y se posiciona) */
+        .photo-floating-wrapper.appear {
+            opacity: 1;
+            visibility: visible;
+            /* Reseteamos transform para que quede perfecta y vertical */
+            transform: translateX(0) scale(1);
+        }
+
+        /* Texto de instrucción */
+        .instruction {
+            position: absolute;
+            bottom: -50px; /* Debajo del sobre centrado */
+            width: 100%;
+            text-align: center;
+            color: #57606f;
+            font-weight: bold;
+            font-size: 16px;
+            transition: opacity 0.5s ease;
+        }
+
+        .envelope-wrapper.open + .instruction {
+            opacity: 0;
+        }
+
+        /* Botón de control de música */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+        }
+
+        /* --- ADAPTACIÓN PARA CELULARES --- */
+        @media (max-width: 768px) {
+            /* En móviles, necesitamos que la foto flote en otro lugar para que quepa */
+            .photo-floating-wrapper {
+                left: 50%; /* Centrada horizontalmente */
+                top: 150px; /* Flotando DEBAJO del sobre/carta */
+                transform: translateX(-50%) translateY(30px) scale(0.9); /* Viene desde abajo */
+                width: 150px; /* Un poco más pequeña en móvil */
+            }
+
+            /* Reducimos escala general de la escena central */
+            .scene-container {
+                transform: scale(0.8);
+            }
+            
+            /* Ajuste de animación en móviles */
+            .envelope-wrapper.open .letter {
+                transform: translateY(-100px) scale(1.05); 
+                height: 240px;
+            }
+
+            /* La foto en móviles aparece debajo */
+            .photo-floating-wrapper.appear {
+                transform: translateX(-50%) translateY(0) scale(1); 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="scene-container">
+        
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope">
+                <div class="flap"></div>
+                <div class="pocket"></div>
+                <div class="letter">
+                    <h2>¡Feliz 20 de Mayo, Mi Amor! ❤️</h2>
+                    <p>Hoy es un dia especial, ya que se dan cartas de amor a tu pareja. La verdad siempre estas celebraciones me sorprenden. Esta carta quiero decirte lo mucho que te amo mi amorcito, las cosas que hemos vivido juntos y ya vamos a los 5 meses. Wow es es increible, verdad? Sii jsjs pero eso tambien significa que los retos se pondran mas dificiles y ayer he vivido como dejar que eso me afecte todo. COSA QUE NO PERMITIRE otra vez, ya que asi no podre enfocarme en la meta. Ir a Coahuila y estar contigo mi love💖. Seguire de pie para ti para nuestro futuro y por este presente. ✨</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="photo-floating-wrapper" id="photo">
+            <img src="foto.jpg" alt="Nosotros">
+        </div>
+
+        <p class="instruction">Haz clic en el sobre para abrirlo ✉️</p>
+
+    </div>
+
+    <audio id="bg-music" src="musica.mp3" loop></audio>
+    
+    <button class="music-control" id="music-btn">🎵</button>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const photo = document.getElementById('photo');
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        const heartsContainer = document.getElementById('hearts-container');
+
+        // Abrir sobre, iniciar música, lluvia de corazones y aparición retardada de foto
+        envelope.addEventListener('click', () => {
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                
+                // Intenta reproducir "musica.mp3"
+                music.play().then(() => {
+                    musicBtn.style.display = 'block'; 
+                }).catch(error => {
+                    console.log("Música lista para sonar cuando pongas el archivo.");
+                });
+                
+                // Iniciar la lluvia de corazones
+                setInterval(createHeart, 200);
+
+                // --- APARICIÓN DE LA FOTO VERTICAL CON RETRASO ---
+                setTimeout(() => {
+                    photo.classList.add('appear');
+                }, 600); // Espera a que la solapa se abra
+            }
+        });
+
+        // Botón de Pausa/Play
+        musicBtn.addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                musicBtn.innerText = "🎵";
+            } else {
+                music.pause();
+                musicBtn.innerText = "🔇";
+            }
+        });
+
+        // Generador de corazones cayendo (Grandes)
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️'; 
+            heart.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 28 + 22; 
+            heart.style.fontSize = size + 'px';
+            const duration = Math.random() * 3 + 3; 
+            heart.style.animationDuration = duration + 's';
+            heartsContainer.appendChild(heart);
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+    </script>
+</body>
+</html>
